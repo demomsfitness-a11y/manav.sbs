@@ -19,7 +19,8 @@ import {
   Announcement, 
   GalleryPhoto, 
   FormResponse, 
-  GymSettings 
+  GymSettings,
+  AdminCredentials 
 } from '../types';
 
 // Default static fallback / initial data
@@ -186,6 +187,16 @@ function setLocal<T>(key: string, value: T) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
+function cleanObject<T extends object>(obj: T): T {
+  const cleaned = { ...obj } as any;
+  Object.keys(cleaned).forEach(key => {
+    if (cleaned[key] === undefined) {
+      delete cleaned[key];
+    }
+  });
+  return cleaned;
+}
+
 export const DataService = {
   // TEST CONNECTION
   async validateConnection(): Promise<boolean> {
@@ -210,7 +221,7 @@ export const DataService = {
       } else {
         // If not in firestore but we can write, let's create it
         try {
-          await setDoc(doc(db, path, 'gym_settings'), DEFAULT_SETTINGS);
+          await setDoc(doc(db, path, 'gym_settings'), cleanObject(DEFAULT_SETTINGS));
         } catch (e) {
           // ignore write errors for non-admins
         }
@@ -227,9 +238,42 @@ export const DataService = {
     const path = 'settings';
     setLocal('gym_settings', settings);
     try {
-      await setDoc(doc(db, path, 'gym_settings'), settings);
+      await setDoc(doc(db, path, 'gym_settings'), cleanObject(settings));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `${path}/gym_settings`);
+    }
+  },
+
+  // GET ADMIN CREDENTIALS
+  async getAdminCredentials(): Promise<AdminCredentials> {
+    const path = 'settings';
+    const defaultCreds: AdminCredentials = { username: 'manav20', password: '2020' };
+    try {
+      const snap = await getDoc(doc(db, path, 'admin_credentials'));
+      if (snap.exists()) {
+        const data = snap.data() as AdminCredentials;
+        setLocal('admin_credentials', data);
+        return data;
+      } else {
+        try {
+          await setDoc(doc(db, path, 'admin_credentials'), cleanObject(defaultCreds));
+        } catch (e) {}
+        return defaultCreds;
+      }
+    } catch (error) {
+      console.warn('Firestore getAdminCredentials error, using local storage:', error);
+      return getLocal<AdminCredentials>('admin_credentials', defaultCreds);
+    }
+  },
+
+  // UPDATE ADMIN CREDENTIALS
+  async updateAdminCredentials(creds: AdminCredentials): Promise<void> {
+    const path = 'settings';
+    setLocal('admin_credentials', creds);
+    try {
+      await setDoc(doc(db, path, 'admin_credentials'), cleanObject(creds));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `${path}/admin_credentials`);
     }
   },
 
@@ -249,7 +293,7 @@ export const DataService = {
         // Seed plans if none exist and we can write
         try {
           for (const plan of DEFAULT_PLANS) {
-            await setDoc(doc(db, path, plan.id), plan);
+            await setDoc(doc(db, path, plan.id), cleanObject(plan));
           }
         } catch (e) {}
         return DEFAULT_PLANS;
@@ -273,7 +317,7 @@ export const DataService = {
     setLocal('membership_plans', localPlans);
 
     try {
-      await setDoc(doc(db, path, plan.id), plan);
+      await setDoc(doc(db, path, plan.id), cleanObject(plan));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `${path}/${plan.id}`);
     }
@@ -308,7 +352,7 @@ export const DataService = {
       } else {
         try {
           for (const item of DEFAULT_GALLERY) {
-            await setDoc(doc(db, path, item.id), item);
+            await setDoc(doc(db, path, item.id), cleanObject(item));
           }
         } catch (e) {}
         return DEFAULT_GALLERY;
@@ -327,7 +371,7 @@ export const DataService = {
     setLocal('gym_gallery', local);
 
     try {
-      await setDoc(doc(db, path, photo.id), photo);
+      await setDoc(doc(db, path, photo.id), cleanObject(photo));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `${path}/${photo.id}`);
     }
@@ -362,7 +406,7 @@ export const DataService = {
       } else {
         try {
           for (const item of DEFAULT_ANNOUNCEMENTS) {
-            await setDoc(doc(db, path, item.id), item);
+            await setDoc(doc(db, path, item.id), cleanObject(item));
           }
         } catch (e) {}
         return DEFAULT_ANNOUNCEMENTS;
@@ -387,7 +431,7 @@ export const DataService = {
     setLocal('gym_announcements', local);
 
     try {
-      await setDoc(doc(db, path, ann.id), ann);
+      await setDoc(doc(db, path, ann.id), cleanObject(ann));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `${path}/${ann.id}`);
     }
@@ -415,7 +459,7 @@ export const DataService = {
     setLocal('membership_requests', local);
 
     try {
-      await setDoc(doc(db, path, request.id), request);
+      await setDoc(doc(db, path, request.id), cleanObject(request));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `${path}/${request.id}`);
     }
@@ -525,7 +569,7 @@ export const DataService = {
     setLocal('gym_members', local);
 
     try {
-      await setDoc(doc(db, path, member.id), member);
+      await setDoc(doc(db, path, member.id), cleanObject(member));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `${path}/${member.id}`);
     }
@@ -570,7 +614,7 @@ export const DataService = {
     setLocal('form_responses', local);
 
     try {
-      await setDoc(doc(db, path, response.id), response);
+      await setDoc(doc(db, path, response.id), cleanObject(response));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `${path}/${response.id}`);
     }

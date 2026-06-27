@@ -140,6 +140,7 @@ export default function App() {
         onNavigate={handleNavigate}
         currentPage={currentPage}
         onOpenJoinModal={() => handleOpenJoinModal('')}
+        settings={settings}
       />
 
       {/* Main Pages */}

@@ -101,49 +101,49 @@ export default function MembershipForm({
     <AnimatePresence>
       <div className="fixed inset-0 z-50 overflow-y-auto">
         {/* Backdrop */}
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm" onClick={onClose} />
 
         <div className="flex min-h-screen items-center justify-center p-4">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-zinc-950 border border-zinc-800 p-6 sm:p-8 text-white shadow-2xl z-10"
+            exit={{ opacity: 0, scale: 0.95, y: 15 }}
+            className="relative w-full max-w-2xl overflow-hidden rounded-sm bg-[#0a0a0a] border border-zinc-900 p-6 sm:p-8 text-white shadow-2xl z-10"
           >
             
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-4 mb-6">
+            <div className="flex items-center justify-between border-b border-zinc-900 pb-4 mb-6">
               <div className="flex items-center space-x-2">
-                <Dumbbell className="text-red-500 w-6 h-6 animate-pulse" />
-                <h3 className="font-sans font-extrabold text-xl sm:text-2xl tracking-tight text-white uppercase">
-                  MEMBERSHIP REQUEST
+                <Dumbbell className="text-red-500 w-5 h-5" />
+                <h3 className="font-display font-black text-lg tracking-tight text-white uppercase">
+                  MEMBERSHIP REGISTRATION
                 </h3>
               </div>
               <button 
                 onClick={onClose} 
-                className="text-zinc-400 hover:text-white p-1 rounded bg-zinc-900 border border-zinc-800 transition-colors"
+                className="text-zinc-500 hover:text-white p-1 rounded-sm bg-black border border-zinc-900 transition-colors"
               >
-                <X size={20} />
+                <X size={16} />
               </button>
             </div>
 
             {isSuccess ? (
               <div className="text-center py-12 space-y-6">
                 <div className="flex justify-center">
-                  <CheckCircle2 size={64} className="text-green-500 animate-bounce" />
+                  <CheckCircle2 size={56} className="text-green-500 animate-pulse" />
                 </div>
                 <div className="space-y-2">
-                  <h4 className="font-sans font-extrabold text-2xl text-white">SUBMISSION RECEIVED!</h4>
-                  <p className="text-zinc-400 text-sm max-w-md mx-auto">
-                    Your request is registered. Standard response time is within 4-12 hours. Check your email or User Panel for approval status!
+                  <h4 className="font-display font-black text-xl text-white uppercase tracking-tight">REGISTRATION FILED!</h4>
+                  <p className="text-zinc-500 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
+                    Your application is registered. Standard response time is within 4-12 hours. Check your inbox or User Panel for updates!
                   </p>
                 </div>
                 {auth.currentUser ? (
-                  <p className="text-xs text-red-500 font-mono">
-                    Track the request inside your Member Dashboard.
+                  <p className="text-xs text-red-500 font-mono uppercase tracking-wider font-semibold">
+                    Track requests inside your Member Dashboard.
                   </p>
                 ) : (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-600 font-semibold uppercase tracking-wider">
                     Sign in with Google to track status inside your customized User Portal.
                   </p>
                 )}
@@ -153,7 +153,7 @@ export default function MembershipForm({
                       setIsSuccess(false);
                       onClose();
                     }}
-                    className="bg-red-600 hover:bg-red-700 text-white font-semibold px-8 py-3 rounded-lg cursor-pointer"
+                    className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs tracking-widest uppercase px-8 py-3.5 rounded-sm cursor-pointer"
                   >
                     CONTINUE
                   </button>
@@ -163,8 +163,8 @@ export default function MembershipForm({
               <form onSubmit={handleSubmit} className="space-y-5">
                 
                 {error && (
-                  <div className="flex items-center space-x-2 bg-red-600/15 border border-red-500/30 text-red-500 text-sm px-4 py-3 rounded-lg">
-                    <ShieldAlert size={16} />
+                  <div className="flex items-center space-x-2 bg-red-600/10 border border-red-500/20 text-red-500 text-xs px-4 py-3 rounded-sm">
+                    <ShieldAlert size={14} />
                     <span>{error}</span>
                   </div>
                 )}
@@ -172,27 +172,27 @@ export default function MembershipForm({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {/* Full Name */}
                   <div className="space-y-1">
-                    <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Full Name *</label>
+                    <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Full Name *</label>
                     <input
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. John Doe"
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                      className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                     />
                   </div>
 
                   {/* Mobile Number */}
                   <div className="space-y-1">
-                    <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Mobile Number *</label>
+                    <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Mobile Number *</label>
                     <input
                       type="tel"
                       required
                       value={mobile}
                       onChange={(e) => setMobile(e.target.value)}
                       placeholder="e.g. 555-0199"
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                      className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                     />
                   </div>
                 </div>
@@ -200,20 +200,20 @@ export default function MembershipForm({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                   {/* Email */}
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Email Address *</label>
+                    <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Email Address *</label>
                     <input
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="e.g. john@gmail.com"
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                      className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                     />
                   </div>
 
                   {/* Age */}
                   <div className="space-y-1">
-                    <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Age *</label>
+                    <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Age *</label>
                     <input
                       type="number"
                       required
@@ -222,7 +222,7 @@ export default function MembershipForm({
                       value={age}
                       onChange={(e) => setAge(e.target.value)}
                       placeholder="e.g. 24"
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                      className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                     />
                   </div>
                 </div>
@@ -230,11 +230,11 @@ export default function MembershipForm({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                   {/* Gender */}
                   <div className="space-y-1">
-                    <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Gender</label>
+                    <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Gender</label>
                     <select
                       value={gender}
                       onChange={(e) => setGender(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                      className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                     >
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
@@ -244,11 +244,11 @@ export default function MembershipForm({
 
                   {/* Plan */}
                   <div className="space-y-1 col-span-2">
-                    <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Membership Plan *</label>
+                    <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Membership Plan *</label>
                     <select
                       value={planId}
                       onChange={(e) => setPlanId(e.target.value)}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                      className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                     >
                       {plans.map(p => (
                         <option key={p.id} value={p.id}>{p.name} ({p.price})</option>
@@ -259,11 +259,11 @@ export default function MembershipForm({
 
                 {/* Fitness Goal */}
                 <div className="space-y-1">
-                  <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Primary Fitness Goal</label>
+                  <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Primary Fitness Goal</label>
                   <select
                     value={fitnessGoal}
                     onChange={(e) => setFitnessGoal(e.target.value)}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                    className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                   >
                     <option value="Strength Training">Strength & Power Gains</option>
                     <option value="Muscle Gain">Lean Muscle Hypertrophy</option>
@@ -275,25 +275,25 @@ export default function MembershipForm({
 
                 {/* Address */}
                 <div className="space-y-1">
-                  <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Residential Address</label>
+                  <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Residential Address</label>
                   <input
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="e.g. 45 Muscle Street, Apt 2C"
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500"
+                    className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 transition-colors"
                   />
                 </div>
 
                 {/* Message */}
                 <div className="space-y-1">
-                  <label className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Personal Message / Injuries</label>
+                  <label className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold font-mono">Personal Message / Injuries</label>
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     rows={2}
                     placeholder="e.g. Any specific coaching desires, physical injuries, or queries..."
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-red-500 resize-none"
+                    className="w-full bg-black border border-zinc-900 rounded-sm px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:ring-0 focus:border-red-600 resize-none transition-colors"
                   />
                 </div>
 
@@ -301,9 +301,9 @@ export default function MembershipForm({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-red-600 hover:bg-red-700 disabled:bg-zinc-800 text-white font-sans font-bold text-base py-4 rounded-xl mt-4 cursor-pointer transition-all uppercase tracking-wider shadow-lg shadow-red-600/20"
+                  className="w-full bg-red-600 hover:bg-red-700 disabled:bg-zinc-900 text-white font-sans font-bold py-4 rounded-sm mt-4 cursor-pointer transition-all text-xs uppercase tracking-widest"
                 >
-                  {isSubmitting ? 'Registering Request...' : 'SUBMIT MEMBERSHIP REGISTRATION'}
+                  {isSubmitting ? 'Registering Request...' : 'SUBMIT REGISTRATION'}
                 </button>
 
               </form>

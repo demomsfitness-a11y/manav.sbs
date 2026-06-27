@@ -67,3 +67,9 @@ export interface GymSettings {
   whatsapp: string;
   footerDetails: string;
 }
+
+export interface AdminCredentials {
+  username?: string;
+  password?: string;
+}
+

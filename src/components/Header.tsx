@@ -3,6 +3,7 @@ import { Menu, X, LogIn, LogOut, User, ShieldAlert } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { auth, googleProvider } from '../firebase';
 import { signInWithPopup, signOut, User as FirebaseUser } from 'firebase/auth';
+import { GymSettings } from '../types';
 
 interface HeaderProps {
   user: FirebaseUser | null;
@@ -10,6 +11,7 @@ interface HeaderProps {
   onNavigate: (page: string) => void;
   currentPage: string;
   onOpenJoinModal: () => void;
+  settings: GymSettings;
 }
 
 export default function Header({ 
@@ -17,7 +19,8 @@ export default function Header({
   isAdmin, 
   onNavigate, 
   currentPage, 
-  onOpenJoinModal 
+  onOpenJoinModal,
+  settings
 }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -47,117 +50,145 @@ export default function Header({
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-[#0d0d0d]/90 backdrop-blur-md border-b border-zinc-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          
-          {/* Logo */}
-          <div 
-            onClick={() => onNavigate('home')} 
-            className="flex items-center space-x-2 cursor-pointer group"
+    <div className="sticky top-0 z-50">
+      {/* Top Contact Bar */}
+      <div className="h-10 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between px-4 sm:px-6 text-[11px] uppercase tracking-widest text-zinc-400 font-medium">
+        <div className="flex gap-4 sm:gap-6 overflow-hidden text-ellipsis whitespace-nowrap">
+          <span className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span> 
+            <span className="hidden sm:inline">{settings.address}</span>
+            <span className="inline sm:hidden">MS FITNESS</span>
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span> 
+            <span>{settings.phone}</span>
+          </span>
+        </div>
+        <div className="flex gap-4 flex-shrink-0">
+          <button onClick={() => onNavigate('contact')} className="hover:text-white uppercase transition-colors">SUPPORT</button>
+          <a 
+            href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`}
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="hover:text-white font-bold text-red-500 underline decoration-2 underline-offset-4 uppercase transition-all"
           >
-            <div className="w-10 h-10 bg-red-600 rounded flex items-center justify-center font-bold text-xl text-white tracking-tighter skew-x-3 group-hover:bg-red-500 transition-colors">
-              MS
-            </div>
-            <span className="font-sans font-bold text-2xl tracking-tight text-white">
-              FITNESS
-            </span>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {menuItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => onNavigate(item.id)}
-                className={`font-sans font-medium text-sm transition-colors uppercase tracking-wider cursor-pointer ${
-                  currentPage === item.id 
-                    ? 'text-red-500 font-semibold' 
-                    : 'text-zinc-300 hover:text-white'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Right Action buttons */}
-          <div className="hidden md:flex items-center space-x-4">
-            {user ? (
-              <div className="flex items-center space-x-3">
-                <button
-                  onClick={() => onNavigate('user-panel')}
-                  className={`flex items-center space-x-2 px-3 py-1.5 rounded-full border border-zinc-700 hover:bg-zinc-800 transition-all cursor-pointer text-xs uppercase tracking-wider ${
-                    currentPage === 'user-panel' ? 'bg-zinc-800 border-red-500 text-red-500' : 'text-zinc-200'
-                  }`}
-                >
-                  <User size={14} />
-                  <span>Dashboard</span>
-                </button>
-
-                {isAdmin && (
-                  <button
-                    onClick={() => onNavigate('admin-panel')}
-                    className={`flex items-center space-x-1 px-3 py-1.5 rounded-full bg-red-600/10 hover:bg-red-600/20 text-red-500 border border-red-600/30 transition-all cursor-pointer text-xs uppercase tracking-wider ${
-                      currentPage === 'admin-panel' ? 'bg-red-600 text-white' : ''
-                    }`}
-                  >
-                    <ShieldAlert size={14} />
-                    <span>Admin</span>
-                  </button>
-                )}
-
-                <button
-                  onClick={handleSignOut}
-                  className="flex items-center space-x-1 text-zinc-400 hover:text-white text-xs uppercase tracking-widest border border-transparent hover:border-zinc-800 px-3 py-1.5 rounded cursor-pointer transition-all"
-                  title="Sign Out"
-                >
-                  <LogOut size={14} />
-                  <span>Exit</span>
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-3">
-                <button
-                  onClick={handleGoogleSignIn}
-                  className="flex items-center space-x-1.5 bg-zinc-900 border border-zinc-800 text-zinc-200 hover:text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-800 cursor-pointer transition-all"
-                >
-                  <LogIn size={15} />
-                  <span>Member Login</span>
-                </button>
-
-                <button
-                  onClick={onOpenJoinModal}
-                  className="bg-red-600 hover:bg-red-700 text-white font-semibold text-sm px-5 py-2 rounded-lg cursor-pointer transition-all transform hover:scale-[1.02] shadow-lg shadow-red-600/20"
-                >
-                  JOIN NOW
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Mobile hamburger */}
-          <div className="md:hidden flex items-center space-x-2">
-            {user && (
-              <button
-                onClick={() => onNavigate('user-panel')}
-                className={`p-2 rounded border border-zinc-800 text-zinc-300 hover:text-white ${
-                  currentPage === 'user-panel' ? 'bg-zinc-800 text-red-500 border-red-500' : ''
-                }`}
-              >
-                <User size={18} />
-              </button>
-            )}
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-
+            WHATSAPP LIVE
+          </a>
         </div>
       </div>
+
+      {/* Sticky Navbar */}
+      <nav className="h-16 flex items-center justify-between px-4 sm:px-8 bg-black/80 backdrop-blur-md border-b border-zinc-900">
+        <div 
+          onClick={() => onNavigate('home')} 
+          className="flex items-center gap-2 cursor-pointer group"
+        >
+          <div className="w-8 h-8 bg-red-600 rounded flex items-center justify-center font-black italic text-white group-hover:bg-red-500 transition-colors">
+            MS
+          </div>
+          <span className="text-xl font-black tracking-tighter text-white">
+            MS <span className="text-red-600 italic">FITNESS</span>
+          </span>
+        </div>
+
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex gap-8 text-[13px] font-semibold tracking-wide">
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => onNavigate(item.id)}
+              className={`transition-colors uppercase cursor-pointer ${
+                currentPage === item.id 
+                  ? 'text-white border-b-2 border-red-600 pb-1 font-bold' 
+                  : 'text-zinc-500 hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Right Action buttons */}
+        <div className="hidden md:flex items-center gap-4">
+          {user ? (
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => onNavigate('user-panel')}
+                className={`flex items-center space-x-1.5 px-4 py-1.5 rounded-sm border border-zinc-700 hover:bg-zinc-900 transition-all cursor-pointer text-[12px] font-bold uppercase ${
+                  currentPage === 'user-panel' ? 'bg-zinc-800 border-red-500 text-red-500' : 'text-zinc-200'
+                }`}
+              >
+                <User size={12} />
+                <span>Dashboard</span>
+              </button>
+
+              {isAdmin && (
+                <button
+                  onClick={() => onNavigate('admin-panel')}
+                  className={`flex items-center space-x-1 px-4 py-1.5 rounded-sm bg-red-600/10 hover:bg-red-600/20 text-red-500 border border-red-600/30 transition-all cursor-pointer text-[12px] font-bold uppercase ${
+                    currentPage === 'admin-panel' ? 'bg-red-600 text-white' : ''
+                  }`}
+                >
+                  <ShieldAlert size={12} />
+                  <span>Admin</span>
+                </button>
+              )}
+
+              <button
+                onClick={handleSignOut}
+                className="flex items-center space-x-1 text-zinc-400 hover:text-white text-[12px] font-bold uppercase border border-transparent hover:border-zinc-800 px-3 py-1.5 rounded cursor-pointer transition-all"
+                title="Sign Out"
+              >
+                <LogOut size={12} />
+                <span>Exit</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => onNavigate('plans')}
+                className="px-5 py-2 text-[12px] font-bold border border-zinc-700 rounded-sm hover:bg-zinc-900 hover:text-white text-zinc-300 transition-all cursor-pointer"
+              >
+                VIEW PLANS
+              </button>
+              <button
+                onClick={onOpenJoinModal}
+                className="px-5 py-2 text-[12px] font-bold bg-red-600 hover:bg-red-700 text-white rounded-sm transition-all cursor-pointer"
+              >
+                JOIN NOW
+              </button>
+              <button
+                onClick={handleGoogleSignIn}
+                className="text-zinc-400 hover:text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer uppercase tracking-wider"
+                title="Member Sign In"
+              >
+                <LogIn size={12} />
+                <span>LOGIN</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile hamburger */}
+        <div className="md:hidden flex items-center space-x-2">
+          {user && (
+            <button
+              onClick={() => onNavigate('user-panel')}
+              className={`p-1.5 rounded-sm border border-zinc-800 text-zinc-300 hover:text-white ${
+                currentPage === 'user-panel' ? 'bg-zinc-800 text-red-500 border-red-500' : ''
+              }`}
+            >
+              <User size={16} />
+            </button>
+          )}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+          >
+            {isOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </nav>
 
       {/* Mobile Menu */}
       <AnimatePresence>
@@ -251,6 +282,6 @@ export default function Header({
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </div>
   );
 }

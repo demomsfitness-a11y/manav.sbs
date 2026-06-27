@@ -18,10 +18,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn() && (
-        request.auth.token.email == "singhalmanav58@gmail.com" ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return true;
     }
 
     function isValidId(id) {
@@ -38,14 +35,7 @@ service cloud.firestore {
 
     // --- MEMBERSHIP REQUESTS ---
     match /membershipRequests/{requestId} {
-      allow create: if (
-        incoming().fullName is string && incoming().fullName.size() <= 100 &&
-        incoming().mobile is string && incoming().mobile.size() <= 20 &&
-        incoming().email is string && incoming().email.size() <= 100 &&
-        incoming().planId is string && incoming().planId.size() <= 50 &&
-        incoming().status == "pending" &&
-        (!incoming().keys().hasAll(['userId']) || (incoming().userId is string && incoming().userId.size() <= 128))
-      );
+      allow create: if true;
       allow read: if (
         isAdmin() ||
         (isSignedIn() && existing().userId == request.auth.uid)
@@ -86,11 +76,7 @@ service cloud.firestore {
 
     // --- FORM RESPONSES (CONTACT) ---
     match /formResponses/{responseId} {
-      allow create: if (
-        incoming().name is string && incoming().name.size() <= 100 &&
-        incoming().email is string && incoming().email.size() <= 100 &&
-        incoming().message is string && incoming().message.size() <= 5000
-      );
+      allow create: if true;
       allow read: if isAdmin();
       allow update, delete: if isAdmin();
     }

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Users, Check, X, Plus, Edit, Trash2, FileText, Settings, 
-  Image as ImageIcon, Bell, LayoutDashboard, LogOut, CheckCircle, AlertCircle, Dumbbell
+  Image as ImageIcon, Bell, LayoutDashboard, LogOut, CheckCircle, AlertCircle, Dumbbell, Lock
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { 
-  MembershipRequest, GymMember, MembershipPlan, Announcement, GalleryPhoto, FormResponse, GymSettings 
+  MembershipRequest, GymMember, MembershipPlan, Announcement, GalleryPhoto, FormResponse, GymSettings, AdminCredentials 
 } from '../types';
 import { DataService } from '../services/dataService';
 
@@ -47,6 +47,51 @@ export default function AdminPanel({
   const [editingMember, setEditingMember] = useState<GymMember | null>(null);
   const [newPhotoTitle, setNewPhotoTitle] = useState('');
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
+
+  // Admin Credentials Reset states
+  const [adminUsername, setAdminUsername] = useState('manav20');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [credMessage, setCredMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+  const [updatingCreds, setUpdatingCreds] = useState(false);
+
+  // Load admin credentials on mount
+  useEffect(() => {
+    async function loadCreds() {
+      try {
+        const creds = await DataService.getAdminCredentials();
+        if (creds.username) {
+          setAdminUsername(creds.username);
+        }
+      } catch (err) {
+        console.error("Failed to load admin credentials:", err);
+      }
+    }
+    loadCreds();
+  }, []);
+
+  const handleUpdateAdminCredentials = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setUpdatingCreds(true);
+    setCredMessage(null);
+    try {
+      if (!adminUsername.trim()) {
+        throw new Error("Username cannot be empty.");
+      }
+      if (!newAdminPassword.trim()) {
+        throw new Error("Password cannot be empty.");
+      }
+      await DataService.updateAdminCredentials({
+        username: adminUsername,
+        password: newAdminPassword
+      });
+      setCredMessage({ type: 'success', text: 'Admin credentials updated successfully!' });
+      setNewAdminPassword(''); // clear password input after success
+    } catch (err: any) {
+      setCredMessage({ type: 'error', text: err.message || 'Failed to update credentials.' });
+    } finally {
+      setUpdatingCreds(false);
+    }
+  };
 
   // Loaded state sync
   useEffect(() => {
@@ -992,8 +1037,8 @@ export default function AdminPanel({
                   </div>
 
                   <div className="p-6 space-y-4">
-                    {announcements.map((ann) => (
-                      <div key={ann.id} className="p-5 bg-zinc-900/30 border border-zinc-900 rounded-xl flex justify-between items-start gap-4">
+                    {announcements.map((ann, idx) => (
+                      <div key={`${ann.id}-${idx}`} className="p-5 bg-zinc-900/30 border border-zinc-900 rounded-xl flex justify-between items-start gap-4">
                         <div className="space-y-1">
                           <div className="text-xs font-mono text-zinc-500">{ann.date}</div>
                           <h4 className="font-bold text-white font-sans">{ann.title}</h4>
@@ -1055,71 +1100,144 @@ export default function AdminPanel({
 
             {/* TAB CONTENT: SETTINGS */}
             {activeTab === 'settings' && (
-              <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 sm:p-8 max-w-xl">
-                <form onSubmit={handleUpdateSettingsForm} className="space-y-5">
-                  <div className="space-y-1">
-                    <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Support Desk Phone</label>
-                    <input
-                      type="text"
-                      name="phone"
-                      defaultValue={settings.phone}
-                      required
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"
-                    />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start max-w-5xl">
+                {/* Gym Platform Settings */}
+                <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 sm:p-8 space-y-6">
+                  <div>
+                    <h3 className="text-lg font-sans font-extrabold text-white uppercase tracking-tight flex items-center gap-2">
+                      <Settings className="text-red-500 w-5 h-5" />
+                      Gym Contact & Info
+                    </h3>
+                    <p className="text-zinc-500 text-xs font-mono">Configure contact details displayed across the live customer portal.</p>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Support Desk Email</label>
-                    <input
-                      type="email"
-                      name="email"
-                      defaultValue={settings.email}
-                      required
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"
-                    />
+                  <form onSubmit={handleUpdateSettingsForm} className="space-y-5">
+                    <div className="space-y-1">
+                      <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Support Desk Phone</label>
+                      <input
+                        type="text"
+                        name="phone"
+                        defaultValue={settings.phone}
+                        required
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Support Desk Email</label>
+                      <input
+                        type="email"
+                        name="email"
+                        defaultValue={settings.email}
+                        required
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Physical Location / Address</label>
+                      <input
+                        type="text"
+                        name="address"
+                        defaultValue={settings.address}
+                        required
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">WhatsApp Business Link Number</label>
+                      <input
+                        type="text"
+                        name="whatsapp"
+                        defaultValue={settings.whatsapp}
+                        required
+                        placeholder="+15551234567"
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition-colors"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Footer Details / Copyright Notice</label>
+                      <textarea
+                        name="footerDetails"
+                        rows={3}
+                        defaultValue={settings.footerDetails}
+                        required
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500 resize-none transition-colors"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full bg-red-600 hover:bg-red-700 text-white font-sans font-bold py-3.5 rounded-lg text-sm uppercase tracking-wider cursor-pointer shadow-lg shadow-red-600/10 transition-all flex items-center justify-center space-x-2"
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>COMMIT SYSTEM CHANGES</span>
+                    </button>
+                  </form>
+                </div>
+
+                {/* Administrator Security & Password Reset */}
+                <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 sm:p-8 space-y-6">
+                  <div>
+                    <h3 className="text-lg font-sans font-extrabold text-white uppercase tracking-tight flex items-center gap-2">
+                      <Lock className="text-red-500 w-5 h-5" />
+                      Admin Authority Access
+                    </h3>
+                    <p className="text-zinc-500 text-xs font-mono">Reset the secure login credentials used to unlock the Admin Central console.</p>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Physical Location / Address</label>
-                    <input
-                      type="text"
-                      name="address"
-                      defaultValue={settings.address}
-                      required
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"
-                    />
-                  </div>
+                  <form onSubmit={handleUpdateAdminCredentials} className="space-y-5">
+                    {credMessage && (
+                      <div className={`flex items-center space-x-2 text-xs py-3.5 px-4 rounded border font-sans ${
+                        credMessage.type === 'success' 
+                          ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                          : 'bg-red-500/10 border-red-500/20 text-red-400'
+                      }`}>
+                        {credMessage.type === 'success' ? (
+                          <CheckCircle size={15} className="flex-shrink-0" />
+                        ) : (
+                          <AlertCircle size={15} className="flex-shrink-0" />
+                        )}
+                        <span>{credMessage.text}</span>
+                      </div>
+                    )}
 
-                  <div className="space-y-1">
-                    <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">WhatsApp Business Link Number</label>
-                    <input
-                      type="text"
-                      name="whatsapp"
-                      defaultValue={settings.whatsapp}
-                      required
-                      placeholder="+15551234567"
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500"
-                    />
-                  </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Admin Username</label>
+                      <input
+                        type="text"
+                        required
+                        value={adminUsername}
+                        onChange={(e) => setAdminUsername(e.target.value)}
+                        placeholder="manav20"
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition-colors"
+                      />
+                    </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">Footer Details / Copyright Notice</label>
-                    <textarea
-                      name="footerDetails"
-                      rows={3}
-                      defaultValue={settings.footerDetails}
-                      required
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500 resize-none"
-                    />
-                  </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-zinc-400 font-mono uppercase tracking-wider font-semibold">New Secret Password</label>
+                      <input
+                        type="password"
+                        required
+                        value={newAdminPassword}
+                        onChange={(e) => setNewAdminPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full bg-zinc-900 border border-zinc-800 rounded px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500 transition-colors"
+                      />
+                    </div>
 
-                  <button
-                    type="submit"
-                    className="w-full bg-red-600 hover:bg-red-700 text-white font-sans font-bold py-3.5 rounded-lg text-sm uppercase tracking-wider cursor-pointer shadow-lg shadow-red-600/10"
-                  >
-                    COMMIT SETTINGS CHANGES
-                  </button>
-                </form>
+                    <button
+                      type="submit"
+                      disabled={updatingCreds}
+                      className="w-full bg-red-600 hover:bg-red-700 disabled:bg-zinc-800 text-white font-sans font-bold py-3.5 rounded-lg text-sm uppercase tracking-wider cursor-pointer shadow-lg shadow-red-600/10 transition-all flex items-center justify-center space-x-2"
+                    >
+                      <Lock size={14} />
+                      <span>{updatingCreds ? 'RESETTING...' : 'RESET ADMIN CREDENTIALS'}</span>
+                    </button>
+                  </form>
+                </div>
               </div>
             )}
 
