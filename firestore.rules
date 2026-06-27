@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net default-deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBALS & HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      // Allow Google Sign-In which is verified, or standard verified email
+      return isSignedIn() && (request.auth.token.email_verified == true);
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "singhalmanav58@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- MEMBERSHIP REQUESTS ---
+    match /membershipRequests/{requestId} {
+      allow create: if (
+        incoming().fullName is string && incoming().fullName.size() <= 100 &&
+        incoming().mobile is string && incoming().mobile.size() <= 20 &&
+        incoming().email is string && incoming().email.size() <= 100 &&
+        incoming().planId is string && incoming().planId.size() <= 50 &&
+        incoming().status == "pending" &&
+        (!incoming().keys().hasAll(['userId']) || (incoming().userId is string && incoming().userId.size() <= 128))
+      );
+      allow read: if (
+        isAdmin() ||
+        (isSignedIn() && existing().userId == request.auth.uid)
+      );
+      allow update: if (
+        isAdmin() &&
+        incoming().status in ["pending", "approved", "rejected"]
+      );
+      allow delete: if isAdmin();
+    }
+
+    // --- MEMBERS ---
+    match /members/{memberId} {
+      allow read: if (
+        isAdmin() ||
+        (isSignedIn() && existing().userId == request.auth.uid)
+      );
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- PLANS ---
+    match /plans/{planId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- ANNOUNCEMENTS ---
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- GALLERY ---
+    match /gallery/{photoId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- FORM RESPONSES (CONTACT) ---
+    match /formResponses/{responseId} {
+      allow create: if (
+        incoming().name is string && incoming().name.size() <= 100 &&
+        incoming().email is string && incoming().email.size() <= 100 &&
+        incoming().message is string && incoming().message.size() <= 5000
+      );
+      allow read: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // --- SETTINGS ---
+    match /settings/{settingsId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- ADMINS ---
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && request.auth.uid == adminId;
+      allow write: if false; // Only manageable through backend or console
+    }
+  }
+}

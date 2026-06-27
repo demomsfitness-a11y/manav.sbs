@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "membershipRequest": {
+      "title": "Membership Request",
+      "description": "A membership request submitted by a prospective gym member.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "mobile": { "type": "string" },
+        "email": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string" },
+        "planId": { "type": "string" },
+        "fitnessGoal": { "type": "string" },
+        "address": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["fullName", "mobile", "email", "planId", "status", "createdAt"]
+    },
+    "member": {
+      "title": "Gym Member",
+      "description": "An active or inactive registered member of MS Fitness.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "mobile": { "type": "string" },
+        "planId": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Pending", "Unpaid"] },
+        "attendanceStatus": { "type": "string", "enum": ["Present", "Absent", "Excused"] },
+        "joinedAt": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["fullName", "email", "planId", "paymentStatus", "attendanceStatus", "joinedAt"]
+    },
+    "plan": {
+      "title": "Membership Plan",
+      "description": "A customized membership plan for gym entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "string" },
+        "billing": { "type": "string" },
+        "features": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "price", "billing", "features"]
+    },
+    "announcement": {
+      "title": "Announcement",
+      "description": "A public or member-only announcement displayed on the portal.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "content", "date", "createdAt"]
+    },
+    "galleryPhoto": {
+      "title": "Gallery Photo",
+      "description": "An image URL and title of gym activities or facility showcases.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "url", "createdAt"]
+    },
+    "formResponse": {
+      "title": "Contact Form Response",
+      "description": "A standard message sent through the public contact form.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "email", "message", "createdAt"]
+    },
+    "settings": {
+      "title": "Gym Settings",
+      "description": "Operational contact detail settings for MS Fitness.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "footerDetails": { "type": "string" }
+      },
+      "required": ["id", "phone", "email", "address", "whatsapp", "footerDetails"]
+    }
+  },
+  "firestore": {
+    "membershipRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/membershipRequest" },
+      "description": "Requests made by users to join membership plans."
+    },
+    "members/{memberId}": {
+      "schema": { "$ref": "#/entities/member" },
+      "description": "Registered and authorized gym members."
+    },
+    "plans/{planId}": {
+      "schema": { "$ref": "#/entities/plan" },
+      "description": "Configurable pricing and entry plans."
+    },
+    "announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/announcement" },
+      "description": "Broad announcements for physical and portal update alerts."
+    },
+    "gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/galleryPhoto" },
+      "description": "Premium visual representations of gym workouts."
+    },
+    "formResponses/{responseId}": {
+      "schema": { "$ref": "#/entities/formResponse" },
+      "description": "General queries submitted via contact page."
+    },
+    "settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/settings" },
+      "description": "Operational controls such as numbers and descriptions."
+    }
+  }
+}

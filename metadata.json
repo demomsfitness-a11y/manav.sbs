@@ -1,0 +1,6 @@
+{
+  "name": "MS Fitness",
+  "description": "A premium, responsive gym website and member portal with membership request management, class announcements, and a secure administrator control panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
